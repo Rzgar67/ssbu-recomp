@@ -291,6 +291,9 @@ static int vpad_attach(void) {
         if (!id) { printf("android: the virtual pad cannot be attached: %s\n", SDL_GetError()); return 0; }
         g_vpad = SDL_OpenJoystick(id);
         if (!g_vpad) { printf("android: the virtual pad cannot be opened: %s\n", SDL_GetError()); return 0; }
+        /* a virtual joystick's axes start at 0, which for a trigger axis is half pressed: rest is the axis minimum */
+        SDL_SetJoystickVirtualAxis(g_vpad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_JOYSTICK_AXIS_MIN);
+        SDL_SetJoystickVirtualAxis(g_vpad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, SDL_JOYSTICK_AXIS_MIN);
         printf("android: on-screen controls attached as a virtual gamepad\n");
     }
     return g_vpad != NULL;
@@ -303,6 +306,6 @@ JNIEXPORT void JNICALL Java_me_hapke_opensmash_GameActivity_nativeTouchPad(JNIEn
     SDL_SetJoystickVirtualAxis(g_vpad, SDL_GAMEPAD_AXIS_LEFTY, (Sint16)(ly * 32767));
     SDL_SetJoystickVirtualAxis(g_vpad, SDL_GAMEPAD_AXIS_RIGHTX, (Sint16)(rx * 32767));
     SDL_SetJoystickVirtualAxis(g_vpad, SDL_GAMEPAD_AXIS_RIGHTY, (Sint16)(ry * 32767));
-    SDL_SetJoystickVirtualAxis(g_vpad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER, (buttons >> 16 & 1) ? 32767 : 0);
-    SDL_SetJoystickVirtualAxis(g_vpad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, (buttons >> 17 & 1) ? 32767 : 0);
+    SDL_SetJoystickVirtualAxis(g_vpad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER, (buttons >> 16 & 1) ? SDL_JOYSTICK_AXIS_MAX : SDL_JOYSTICK_AXIS_MIN);
+    SDL_SetJoystickVirtualAxis(g_vpad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, (buttons >> 17 & 1) ? SDL_JOYSTICK_AXIS_MAX : SDL_JOYSTICK_AXIS_MIN);
 }
